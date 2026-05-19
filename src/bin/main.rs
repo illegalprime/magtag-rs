@@ -19,11 +19,10 @@ use epd_waveshare::graphics::DisplayRotation;
 use epd_waveshare::prelude::WaveshareDisplay;
 use esp_hal::clock::CpuClock;
 use esp_hal::delay::Delay;
-use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig};
+use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig, Pull};
 use esp_hal::main;
 use esp_hal::spi::master::{self, Spi};
 use esp_hal::time::{Duration, Instant, Rate};
-use esp_println::println;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -37,7 +36,24 @@ fn main() -> ! {
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
 
-    let mut led = Output::new(peripherals.GPIO13, Level::Low, OutputConfig::default());
+    let _led = Output::new(peripherals.GPIO13, Level::Low, OutputConfig::default());
+
+    let b1 = Input::new(
+        peripherals.GPIO15,
+        InputConfig::default().with_pull(Pull::Up),
+    );
+    let _b2 = Input::new(
+        peripherals.GPIO14,
+        InputConfig::default().with_pull(Pull::Up),
+    );
+    let _b3 = Input::new(
+        peripherals.GPIO12,
+        InputConfig::default().with_pull(Pull::Up),
+    );
+    let _b4 = Input::new(
+        peripherals.GPIO11,
+        InputConfig::default().with_pull(Pull::Up),
+    );
 
     let epd_busy = Input::new(peripherals.GPIO5, InputConfig::default());
     let epd_rst = Output::new(peripherals.GPIO6, Level::Low, OutputConfig::default());
@@ -93,10 +109,20 @@ fn main() -> ! {
     epd.update_and_display_frame(&mut spi_dev, display.buffer(), &mut delay)
         .expect("failed to draw on epd");
 
+    let mut counter = 0;
+
     loop {
         let delay_start = Instant::now();
-        while delay_start.elapsed() < Duration::from_millis(500) {}
-        led.toggle();
-        println!("ping");
+        while delay_start.elapsed() < Duration::from_millis(100) {}
+        if b1.is_low() {
+            counter += 10;
+
+            let _ = Circle::with_center(Point::new(64 + counter, 64), 80)
+                .into_styled(PrimitiveStyle::with_stroke(Color::Black, 1))
+                .draw(&mut display);
+
+            epd.update_and_display_frame(&mut spi_dev, display.buffer(), &mut delay)
+                .expect("failed to draw on epd");
+        }
     }
 }
