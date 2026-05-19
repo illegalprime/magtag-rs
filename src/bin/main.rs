@@ -117,12 +117,23 @@ fn main() -> ! {
         if b1.is_low() {
             counter += 10;
 
-            let _ = Circle::with_center(Point::new(64 + counter, 64), 80)
+            let c = Circle::with_center(Point::new(64 + counter, 64), 80);
+            let _ = c
                 .into_styled(PrimitiveStyle::with_stroke(Color::Black, 1))
                 .draw(&mut display);
 
-            epd.update_and_display_frame(&mut spi_dev, display.buffer(), &mut delay)
-                .expect("failed to draw on epd");
+            epd.update_partial_frame(
+                &mut spi_dev,
+                &mut delay,
+                display.buffer(),
+                0,
+                0,
+                epd.width() - 1,
+                epd.height() - 1,
+            )
+            .expect("update partial");
+            epd.display_frame(&mut spi_dev, &mut delay)
+                .expect("display frame");
         }
     }
 }

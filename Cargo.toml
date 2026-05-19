@@ -9,17 +9,17 @@ name = "magtag-rs"
 path = "./src/bin/main.rs"
 
 [dependencies]
-esp-hal = { version = "~1.1.0", features = ["esp32s2", "unstable"] }
-
-
-esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32s2"] }
-
 critical-section = "1.2.0"
-esp-println = { version = "0.17.0", features = ["esp32s2"] }
-epd-waveshare = "0.6.0"
 embedded-hal = "1.0.0"
 embedded-hal-bus = "0.3.0"
 embedded-graphics = "0.8.2"
+epd-waveshare = "0.6.0"
+esp-hal = { version = "~1.1.0", features = ["esp32s2", "unstable"] }
+esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32s2"] }
+esp-println = { version = "0.17.0", features = ["esp32s2"] }
+
+[patch.crates-io]
+epd-waveshare = { path = "epd-waveshare" }
 
 
 [profile.dev]
